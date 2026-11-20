@@ -15,6 +15,7 @@ public class Application {
     static final String[] ALL = {
             "T1",
             "T2",
+            "T3",
     // ALL
     };
 
@@ -33,6 +34,7 @@ public class Application {
         switch (nom.toUpperCase()) {
             case "T1" -> t1();
                 case "T2" -> t2();
+                case "T3" -> t3();
             // CASES
             default -> System.out.println("Test inconnu : " + nom);
         }
@@ -93,6 +95,39 @@ public class Application {
             z.getMaxTransaction();
             System.out.println("Obtenu  : accepté (anormal)");
         } catch (IllegalStateException e) {
+            System.out.println("Obtenu  : refus -> " + e.getMessage());
+        }
+    }
+
+    static void t3() {
+        System.out.println("=== T3 : Observer ===");
+        Agent a = new Agent("A"), b = new Agent("B"), c = new Agent("C");
+        b.subscribeTo(a);
+        c.subscribeTo(a);
+        System.out.println("Attendu : 2 notifications (B et C)");
+        System.out.println("Obtenu  :");
+        a.addTransaction(tx("T1", 20, 1500, TransactionType.VENTE));
+
+        c.unsubscribeFrom(a);
+        System.out.println("Attendu : 1 notification (B)");
+        System.out.println("Obtenu  :");
+        a.addTransaction(tx("T2", 21, 400, TransactionType.ACHAT));
+
+        b.subscribeTo(a);
+        System.out.println("Attendu : toujours 1 notification (double abonnement ignoré)");
+        System.out.println("Obtenu  :");
+        a.addTransaction(tx("T3", 22, 7000, TransactionType.VENTE));
+
+        System.out.println("Attendu : 0 notification (personne n'est abonné à B)");
+        System.out.println("Obtenu  :");
+        b.addTransaction(tx("T4", 23, 250, TransactionType.ACHAT));
+        System.out.println("          (aucune ligne ci-dessus) abonnés de B = " + b.getObserverCount());
+
+        System.out.println("Attendu : refus -> Un agent ne peut pas s'abonner à lui-même");
+        try {
+            a.subscribeTo(a);
+            System.out.println("Obtenu  : accepté (anormal)");
+        } catch (IllegalArgumentException e) {
             System.out.println("Obtenu  : refus -> " + e.getMessage());
         }
     }
