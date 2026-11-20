@@ -1,5 +1,8 @@
 package ma.enset;
 
+import java.util.Locale;
+import ma.enset.strategy.HistoryStrategy;
+import ma.enset.strategy.ScoringStrategy;
 import ma.enset.model.Agent;
 import ma.enset.model.Transaction;
 import ma.enset.model.TransactionType;
@@ -16,6 +19,7 @@ public class Application {
             "T1",
             "T2",
             "T3",
+            "T4",
     // ALL
     };
 
@@ -35,6 +39,7 @@ public class Application {
             case "T1" -> t1();
                 case "T2" -> t2();
                 case "T3" -> t3();
+                case "T4" -> t4();
             // CASES
             default -> System.out.println("Test inconnu : " + nom);
         }
@@ -130,5 +135,39 @@ public class Application {
         } catch (IllegalArgumentException e) {
             System.out.println("Obtenu  : refus -> " + e.getMessage());
         }
+    }
+
+    static void t4() {
+        System.out.println("=== T4 : Strategy — changement à l'exécution ===");
+        Agent a = new Agent("A"), b = new Agent("B"), c = new Agent("C"), d = new Agent("D");
+        ScoringStrategy scoring = new ScoringStrategy();
+        HistoryStrategy history = new HistoryStrategy();
+        b.setStrategy(scoring);
+        c.setStrategy(history);
+        b.subscribeTo(a);
+        c.subscribeTo(a);
+        d.subscribeTo(a);
+        a.addTransaction(tx("V1", 20, 1000, TransactionType.VENTE));
+        a.addTransaction(tx("A1", 21, 300, TransactionType.ACHAT));
+        a.addTransaction(tx("V2", 22, 2000, TransactionType.VENTE));
+        System.out.println("Attendu : score de B = 2700,00 ; historique de C = 3 notifications ; D : 3 lignes par défaut");
+        System.out.println("Obtenu  : score de B = " + String.format(Locale.FRANCE, "%.2f", scoring.getScore())
+                + " ; historique de C = " + history.getHistory().size() + " notifications");
+
+        HistoryStrategy nouvelle = new HistoryStrategy();
+        b.setStrategy(nouvelle);
+        a.addTransaction(tx("A2", 23, 500, TransactionType.ACHAT));
+        System.out.println("Attendu : B enregistre 1 notification dans son nouvel historique ; l'ancien score reste 2700,00");
+        System.out.println("Obtenu  : historique de B = " + nouvelle.getHistory().size()
+                + " ; ancien score = " + String.format(Locale.FRANCE, "%.2f", scoring.getScore()));
+
+        d.setStrategy((receiver, e) -> {
+            if (e.transaction().getMontant() >= 5000) {
+                System.out.println("[" + receiver + "][Alerte] gros montant chez " + e.agentName());
+            }
+        });
+        System.out.println("Attendu : 1 alerte chez D (V3 = 8000)");
+        System.out.println("Obtenu  :");
+        a.addTransaction(tx("V3", 24, 8000, TransactionType.VENTE));
     }
 }

@@ -3,6 +3,8 @@ package ma.enset.model;
 import ma.enset.observer.Observer;
 import ma.enset.observer.Subject;
 import ma.enset.observer.TransactionEvent;
+import ma.enset.strategy.DefaultStrategy;
+import ma.enset.strategy.NotificationStrategy;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -18,6 +20,7 @@ public class Agent implements Subject, Observer {
     private String name;
     private List<Transaction> transactions = new ArrayList<>();
     private List<Observer> observers = new ArrayList<>();
+    private NotificationStrategy strategy = new DefaultStrategy();
 
     public Agent(String name) {
         if (name == null || name.isEmpty()) {
@@ -65,7 +68,19 @@ public class Agent implements Subject, Observer {
 
     @Override
     public void update(TransactionEvent e) {
-        System.out.println("[" + name + "] notification : " + e.agentName() + " a ajouté " + e.transaction());
+        strategy.handle(name, e);
+    }
+
+    // Changement de stratégie à l'exécution
+    public void setStrategy(NotificationStrategy s) {
+        if (s == null) {
+            throw new IllegalArgumentException("La stratégie est obligatoire");
+        }
+        this.strategy = s;
+    }
+
+    public NotificationStrategy getStrategy() {
+        return strategy;
     }
 
     public int getObserverCount() {
