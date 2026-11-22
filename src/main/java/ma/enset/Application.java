@@ -1,5 +1,6 @@
 package ma.enset;
 
+import ma.enset.factory.StrategyFactory;
 import ma.enset.director.TransactionDirector;
 import ma.enset.legacy.VGA;
 import ma.enset.adapter.VgaAdapter;
@@ -38,6 +39,7 @@ public class Application {
             "T7",
             "T8",
             "X1",
+            "X2",
     // ALL
     };
 
@@ -63,6 +65,7 @@ public class Application {
                 case "T7" -> t7();
                 case "T8" -> t8();
                 case "X1" -> x1();
+                case "X2" -> x2();
             // CASES
             default -> System.out.println("Test inconnu : " + nom);
         }
@@ -356,6 +359,29 @@ public class Application {
             TransactionDirector.vente("V2", LocalDate.of(2026, 11, 22), 0);
             System.out.println("Obtenu  : accepté (anormal)");
         } catch (IllegalStateException e) {
+            System.out.println("Obtenu  : refus -> " + e.getMessage());
+        }
+    }
+
+    static void x2() {
+        System.out.println("=== X2 : Factory ===");
+        System.out.println("Attendu : DefaultStrategy, ScoringStrategy, HistoryStrategy");
+        System.out.println("Obtenu  : " + StrategyFactory.create("default").getClass().getSimpleName() + ", "
+                + StrategyFactory.create("SCORING").getClass().getSimpleName() + ", "
+                + StrategyFactory.create("History").getClass().getSimpleName());
+
+        Agent a = new Agent("A"), b = new Agent("B");
+        b.setStrategy(StrategyFactory.create("SCORING"));
+        b.subscribeTo(a);
+        a.addTransaction(tx("V1", 20, 1000, TransactionType.VENTE));
+        System.out.println("Attendu : B (stratégie créée par la factory) a un score de 1000,00");
+        System.out.println("Obtenu  : " + String.format(Locale.FRANCE, "%.2f", ((ScoringStrategy) b.getStrategy()).getScore()));
+
+        System.out.println("Attendu : refus -> Stratégie inconnue : XYZ");
+        try {
+            StrategyFactory.create("XYZ");
+            System.out.println("Obtenu  : accepté (anormal)");
+        } catch (IllegalArgumentException e) {
             System.out.println("Obtenu  : refus -> " + e.getMessage());
         }
     }
