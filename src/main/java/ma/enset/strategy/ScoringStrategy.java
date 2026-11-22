@@ -28,4 +28,11 @@ public class ScoringStrategy implements NotificationStrategy {
     public double getScore() {
         return score;
     }
+
+    @Override
+    public NotificationStrategy copy() {
+        ScoringStrategy copie = new ScoringStrategy();
+        copie.score = score;
+        return copie;
+    }
 }

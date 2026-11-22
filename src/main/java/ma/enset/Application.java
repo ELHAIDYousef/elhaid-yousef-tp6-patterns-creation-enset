@@ -35,6 +35,7 @@ public class Application {
             "T5",
             "T6",
             "T7",
+            "T8",
     // ALL
     };
 
@@ -58,6 +59,7 @@ public class Application {
                 case "T5" -> t5();
                 case "T6" -> t6();
                 case "T7" -> t7();
+                case "T8" -> t8();
             // CASES
             default -> System.out.println("Test inconnu : " + nom);
         }
@@ -309,5 +311,34 @@ public class Application {
         System.out.println("Attendu : les mêmes lignes préfixées [VGA] (Container inchangé)");
         System.out.println("Obtenu  :");
         container.showState();
+    }
+
+    static void t8() {
+        System.out.println("=== T8 : Prototype ===");
+        Agent a = new Agent("A"), b = new Agent("B"), c = new Agent("C");
+        a.addTransaction(tx("T1", 20, 1500, TransactionType.VENTE));
+        a.addTransaction(tx("T2", 21, 400, TransactionType.ACHAT));
+        ScoringStrategy scoringA = new ScoringStrategy();
+        a.setStrategy(scoringA);
+        a.subscribeTo(b);
+        c.subscribeTo(a);
+        b.addTransaction(tx("V1", 22, 1000, TransactionType.VENTE));
+        System.out.println("Attendu : score de A = 1000,00");
+        System.out.println("Obtenu  : score de A = " + String.format(Locale.FRANCE, "%.2f", scoringA.getScore()));
+
+        Agent a2 = a.cloneAs("A2");
+        ScoringStrategy scoringA2 = (ScoringStrategy) a2.getStrategy();
+        System.out.println("Attendu : A2 != A ; 2 transactions ; score 1000,00 ; 0 abonné");
+        System.out.println("Obtenu  : A2 != A : " + (a2 != a) + " ; " + a2.getTransactions().size() + " transactions ; score "
+                + String.format(Locale.FRANCE, "%.2f", scoringA2.getScore()) + " ; " + a2.getObserverCount() + " abonné");
+
+        a2.addTransaction(tx("V2", 23, 5000, TransactionType.VENTE));
+        System.out.println("Attendu : A garde 2 transactions ; C n'est pas notifié (aucune ligne ci-dessus)");
+        System.out.println("Obtenu  : A a " + a.getTransactions().size() + " transactions ; A2 a " + a2.getTransactions().size());
+
+        b.addTransaction(tx("V3", 24, 200, TransactionType.VENTE));
+        System.out.println("Attendu : score de A = 1200,00 ; score de A2 = 1000,00");
+        System.out.println("Obtenu  : score de A = " + String.format(Locale.FRANCE, "%.2f", scoringA.getScore())
+                + " ; score de A2 = " + String.format(Locale.FRANCE, "%.2f", scoringA2.getScore()));
     }
 }

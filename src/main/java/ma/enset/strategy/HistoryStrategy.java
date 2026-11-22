@@ -24,4 +24,11 @@ public class HistoryStrategy implements NotificationStrategy {
     public List<TransactionEvent> getHistory() {
         return Collections.unmodifiableList(history);
     }
+
+    @Override
+    public NotificationStrategy copy() {
+        HistoryStrategy copie = new HistoryStrategy();
+        copie.history.addAll(history);
+        return copie;
+    }
 }

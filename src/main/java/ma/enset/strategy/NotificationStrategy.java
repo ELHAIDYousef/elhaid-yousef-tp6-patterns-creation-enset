@@ -9,4 +9,9 @@ import ma.enset.observer.TransactionEvent;
 @FunctionalInterface
 public interface NotificationStrategy {
     void handle(String receiverName, TransactionEvent event);
+
+    // Prototype : une stratégie sans état peut être partagée
+    default NotificationStrategy copy() {
+        return this;
+    }
 }

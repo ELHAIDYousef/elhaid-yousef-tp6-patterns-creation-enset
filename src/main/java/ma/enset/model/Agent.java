@@ -15,7 +15,7 @@ import java.util.List;
  *
  * @author Yousef ELHAID
  */
-public class Agent implements Subject, Observer {
+public class Agent implements Subject, Observer, Cloneable {
 
     private String name;
     private List<Transaction> transactions = new ArrayList<>();
@@ -117,5 +117,26 @@ public class Agent implements Subject, Observer {
     @Override
     public String toString() {
         return "Agent " + name;
+    }
+
+    // Prototype : copie profonde. La copie superficielle seule ferait partager
+    // la même liste de transactions (et d'abonnés) aux deux agents.
+    @Override
+    public Agent clone() {
+        try {
+            Agent copie = (Agent) super.clone();
+            copie.transactions = new ArrayList<>(transactions); // les transactions sont immuables : on peut les partager
+            copie.observers = new ArrayList<>();                // la copie n'a pas d'abonnés
+            copie.strategy = strategy.copy();                   // copie de la stratégie
+            return copie;
+        } catch (CloneNotSupportedException e) {
+            throw new AssertionError(e);
+        }
+    }
+
+    public Agent cloneAs(String newName) {
+        Agent copie = clone();
+        copie.name = newName;
+        return copie;
     }
 }
