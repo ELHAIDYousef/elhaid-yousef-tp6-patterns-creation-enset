@@ -1,5 +1,6 @@
 package ma.enset;
 
+import ma.enset.container.Container;
 import java.util.Locale;
 import ma.enset.strategy.HistoryStrategy;
 import ma.enset.strategy.ScoringStrategy;
@@ -20,6 +21,7 @@ public class Application {
             "T2",
             "T3",
             "T4",
+            "T5",
     // ALL
     };
 
@@ -40,6 +42,7 @@ public class Application {
                 case "T2" -> t2();
                 case "T3" -> t3();
                 case "T4" -> t4();
+                case "T5" -> t5();
             // CASES
             default -> System.out.println("Test inconnu : " + nom);
         }
@@ -169,5 +172,39 @@ public class Application {
         System.out.println("Attendu : 1 alerte chez D (V3 = 8000)");
         System.out.println("Obtenu  :");
         a.addTransaction(tx("V3", 24, 8000, TransactionType.VENTE));
+    }
+
+    static void t5() {
+        System.out.println("=== T5 : Container ===");
+        Container container = new Container();
+        container.addAgent(new Agent("A"));
+        container.addAgent(new Agent("B"));
+        container.addAgent(new Agent("C"));
+        System.out.println("Attendu : taille 3, noms [A, B, C]");
+        System.out.println("Obtenu  : taille " + container.size() + ", noms " + container.getAgentNames());
+
+        System.out.println("Attendu : findAgent(B) = Agent B ; findAgent(X) = introuvable");
+        System.out.println("Obtenu  : findAgent(B) = " + container.findAgent("B").map(Agent::toString).orElse("introuvable")
+                + " ; findAgent(X) = " + container.findAgent("X").map(Agent::toString).orElse("introuvable"));
+
+        container.removeAgent("C");
+        System.out.println("Attendu : taille 2 après suppression de C");
+        System.out.println("Obtenu  : taille " + container.size());
+
+        System.out.println("Attendu : refus -> Agent introuvable : X ; taille 2");
+        try {
+            container.removeAgent("X");
+            System.out.println("Obtenu  : accepté (anormal)");
+        } catch (IllegalArgumentException e) {
+            System.out.println("Obtenu  : refus -> " + e.getMessage() + " ; taille " + container.size());
+        }
+
+        System.out.println("Attendu : refus -> Un agent nommé A existe déjà ; taille 2");
+        try {
+            container.addAgent(new Agent("A"));
+            System.out.println("Obtenu  : accepté (anormal)");
+        } catch (IllegalArgumentException e) {
+            System.out.println("Obtenu  : refus -> " + e.getMessage() + " ; taille " + container.size());
+        }
     }
 }
