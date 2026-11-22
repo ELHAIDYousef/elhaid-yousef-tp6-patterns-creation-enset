@@ -1,5 +1,6 @@
 package ma.enset;
 
+import ma.enset.director.TransactionDirector;
 import ma.enset.legacy.VGA;
 import ma.enset.adapter.VgaAdapter;
 import ma.enset.display.HdmiScreen;
@@ -36,6 +37,7 @@ public class Application {
             "T6",
             "T7",
             "T8",
+            "X1",
     // ALL
     };
 
@@ -60,6 +62,7 @@ public class Application {
                 case "T6" -> t6();
                 case "T7" -> t7();
                 case "T8" -> t8();
+                case "X1" -> x1();
             // CASES
             default -> System.out.println("Test inconnu : " + nom);
         }
@@ -340,5 +343,20 @@ public class Application {
         System.out.println("Attendu : score de A = 1200,00 ; score de A2 = 1000,00");
         System.out.println("Obtenu  : score de A = " + String.format(Locale.FRANCE, "%.2f", scoringA.getScore())
                 + " ; score de A2 = " + String.format(Locale.FRANCE, "%.2f", scoringA2.getScore()));
+    }
+
+    static void x1() {
+        System.out.println("=== X1 : Director ===");
+        Transaction v = TransactionDirector.vente("V1", LocalDate.of(2026, 11, 20), 1500);
+        Transaction a = TransactionDirector.achat("A1", LocalDate.of(2026, 11, 21), 400);
+        System.out.println("Attendu : V1 | 2026-11-20 | VENTE | 1500,00 ; A1 | 2026-11-21 | ACHAT | 400,00");
+        System.out.println("Obtenu  : " + v + " ; " + a);
+        System.out.println("Attendu : refus -> Montant invalide : 0.0 (il doit être strictement positif)");
+        try {
+            TransactionDirector.vente("V2", LocalDate.of(2026, 11, 22), 0);
+            System.out.println("Obtenu  : accepté (anormal)");
+        } catch (IllegalStateException e) {
+            System.out.println("Obtenu  : refus -> " + e.getMessage());
+        }
     }
 }
