@@ -17,17 +17,31 @@ public class Container {
     // Clé = nom de l'agent, valeur = agent
     private final Map<String, Agent> agents = new HashMap<>();
 
-    public Container() {
+    // Singleton : l'instance est créée une seule fois, au chargement de la classe (bloc statique)
+    private static final Container INSTANCE;
+
+    static {
+        INSTANCE = new Container();
+        System.out.println("[Singleton] Instanciation du conteneur d'agents");
     }
 
-    public void addAgent(Agent a) {
+    private Container() {
+    }
+
+    // Autre façon : créer l'instance au premier appel avec if (instance == null),
+    // ce qui exige alors un getInstance() synchronized.
+    public static Container getInstance() {
+        return INSTANCE;
+    }
+
+    public synchronized void addAgent(Agent a) {
         if (agents.containsKey(a.getName())) {
             throw new IllegalArgumentException("Un agent nommé " + a.getName() + " existe déjà");
         }
         agents.put(a.getName(), a);
     }
 
-    public Agent removeAgent(String name) {
+    public synchronized Agent removeAgent(String name) {
         Agent removed = agents.remove(name);
         if (removed == null) {
             throw new IllegalArgumentException("Agent introuvable : " + name);
@@ -35,21 +49,21 @@ public class Container {
         return removed;
     }
 
-    public Optional<Agent> findAgent(String name) {
+    public synchronized Optional<Agent> findAgent(String name) {
         return Optional.ofNullable(agents.get(name));
     }
 
-    public List<String> getAgentNames() {
+    public synchronized List<String> getAgentNames() {
         List<String> names = new ArrayList<>(agents.keySet());
         names.sort(null);
         return names;
     }
 
-    public int size() {
+    public synchronized int size() {
         return agents.size();
     }
 
-    public void clear() {
+    public synchronized void clear() {
         agents.clear();
     }
 }

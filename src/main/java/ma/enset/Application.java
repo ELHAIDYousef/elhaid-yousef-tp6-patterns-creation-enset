@@ -1,5 +1,13 @@
 package ma.enset;
 
+import java.util.concurrent.Future;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.Set;
+import java.util.List;
+import java.util.ArrayList;
 import ma.enset.container.Container;
 import java.util.Locale;
 import ma.enset.strategy.HistoryStrategy;
@@ -22,6 +30,7 @@ public class Application {
             "T3",
             "T4",
             "T5",
+            "T6",
     // ALL
     };
 
@@ -43,6 +52,7 @@ public class Application {
                 case "T3" -> t3();
                 case "T4" -> t4();
                 case "T5" -> t5();
+                case "T6" -> t6();
             // CASES
             default -> System.out.println("Test inconnu : " + nom);
         }
@@ -176,7 +186,8 @@ public class Application {
 
     static void t5() {
         System.out.println("=== T5 : Container ===");
-        Container container = new Container();
+        Container container = Container.getInstance();
+        container.clear();
         container.addAgent(new Agent("A"));
         container.addAgent(new Agent("B"));
         container.addAgent(new Agent("C"));
@@ -206,5 +217,60 @@ public class Application {
         } catch (IllegalArgumentException e) {
             System.out.println("Obtenu  : refus -> " + e.getMessage() + " ; taille " + container.size());
         }
+    }
+
+    static void t6() {
+        System.out.println("=== T6 : Singleton ===");
+        Container c1 = Container.getInstance();
+        Container c2 = Container.getInstance();
+        System.out.println("Attendu : c1 == c2 : true ; message d'instanciation affiché une seule fois");
+        System.out.println("Obtenu  : c1 == c2 : " + (c1 == c2));
+
+        c1.clear();
+        c1.addAgent(new Agent("A"));
+        System.out.println("Attendu : l'agent ajouté avec c1 est trouvé avec c2 : true");
+        System.out.println("Obtenu  : " + c2.findAgent("A").isPresent());
+
+        try {
+            Set<Integer> identites = ConcurrentHashMap.newKeySet();
+            ExecutorService pool = Executors.newFixedThreadPool(10);
+            List<Future<?>> futures = new ArrayList<>();
+            for (int i = 0; i < 10; i++) {
+                futures.add(pool.submit(() -> identites.add(System.identityHashCode(Container.getInstance()))));
+            }
+            for (Future<?> f : futures) {
+                f.get();
+            }
+            pool.shutdown();
+            System.out.println("Attendu : 1 seule instance vue par 10 threads");
+            System.out.println("Obtenu  : " + identites.size() + " instance(s)");
+
+            // Zone critique : 10 threads ajoutent chacun 100 agents en même temps
+            c1.clear();
+            ExecutorService pool2 = Executors.newFixedThreadPool(10);
+            List<Future<?>> taches = new ArrayList<>();
+            for (int t = 0; t < 10; t++) {
+                final int numero = t;
+                taches.add(pool2.submit(() -> {
+                    for (int i = 0; i < 100; i++) {
+                        Container.getInstance().addAgent(new Agent("T" + numero + "-A" + i));
+                    }
+                }));
+            }
+            int exceptions = 0;
+            for (Future<?> f : taches) {
+                try {
+                    f.get();
+                } catch (ExecutionException e) {
+                    exceptions++;
+                }
+            }
+            pool2.shutdown();
+            System.out.println("Attendu : taille = 1000 (10 threads x 100 agents)");
+            System.out.println("Obtenu  : taille = " + c1.size() + (exceptions > 0 ? " (" + exceptions + " thread(s) en exception)" : ""));
+        } catch (InterruptedException | ExecutionException e) {
+            System.out.println("Obtenu  : erreur -> " + e);
+        }
+        System.out.println("Note    : new Container() ne compile plus en dehors de la classe (constructeur privé).");
     }
 }
