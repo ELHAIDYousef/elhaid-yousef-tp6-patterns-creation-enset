@@ -1,5 +1,8 @@
 package ma.enset;
 
+import ma.enset.legacy.VGA;
+import ma.enset.adapter.VgaAdapter;
+import ma.enset.display.HdmiScreen;
 import java.util.concurrent.Future;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ExecutorService;
@@ -31,6 +34,7 @@ public class Application {
             "T4",
             "T5",
             "T6",
+            "T7",
     // ALL
     };
 
@@ -53,6 +57,7 @@ public class Application {
                 case "T4" -> t4();
                 case "T5" -> t5();
                 case "T6" -> t6();
+                case "T7" -> t7();
             // CASES
             default -> System.out.println("Test inconnu : " + nom);
         }
@@ -272,5 +277,37 @@ public class Application {
             System.out.println("Obtenu  : erreur -> " + e);
         }
         System.out.println("Note    : new Container() ne compile plus en dehors de la classe (constructeur privé).");
+    }
+
+    static void t7() {
+        System.out.println("=== T7 : Adapter ===");
+        Container container = Container.getInstance();
+        container.clear();
+        container.setDisplay(null);
+        Agent a = new Agent("A");
+        a.addTransaction(tx("T1", 20, 1500, TransactionType.VENTE));
+        a.addTransaction(tx("T2", 21, 400, TransactionType.ACHAT));
+        Agent b = new Agent("B");
+        b.addTransaction(tx("T3", 22, 7000, TransactionType.VENTE));
+        container.addAgent(b);
+        container.addAgent(a);
+
+        System.out.println("Attendu : refus -> Aucun afficheur branché au conteneur");
+        try {
+            container.showState();
+            System.out.println("Obtenu  : accepté (anormal)");
+        } catch (IllegalStateException e) {
+            System.out.println("Obtenu  : refus -> " + e.getMessage());
+        }
+
+        container.setDisplay(new HdmiScreen());
+        System.out.println("Attendu : lignes préfixées [HDMI], agents triés A puis B");
+        System.out.println("Obtenu  :");
+        container.showState();
+
+        container.setDisplay(new VgaAdapter(new VGA()));
+        System.out.println("Attendu : les mêmes lignes préfixées [VGA] (Container inchangé)");
+        System.out.println("Obtenu  :");
+        container.showState();
     }
 }

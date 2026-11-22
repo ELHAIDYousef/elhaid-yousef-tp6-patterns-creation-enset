@@ -1,5 +1,6 @@
 package ma.enset.container;
 
+import ma.enset.display.HDMI;
 import ma.enset.model.Agent;
 
 import java.util.ArrayList;
@@ -16,6 +17,7 @@ public class Container {
 
     // Clé = nom de l'agent, valeur = agent
     private final Map<String, Agent> agents = new HashMap<>();
+    private HDMI display;
 
     // Singleton : l'instance est créée une seule fois, au chargement de la classe (bloc statique)
     private static final Container INSTANCE;
@@ -65,5 +67,21 @@ public class Container {
 
     public synchronized void clear() {
         agents.clear();
+    }
+
+    // Brancher un afficheur : le conteneur ne connaît que l'interface HDMI
+    public synchronized void setDisplay(HDMI display) {
+        this.display = display;
+    }
+
+    public synchronized void showState() {
+        if (display == null) {
+            throw new IllegalStateException("Aucun afficheur branché au conteneur");
+        }
+        StringBuilder sb = new StringBuilder("Conteneur d'agents : " + agents.size() + " agent(s)");
+        for (String name : getAgentNames()) {
+            sb.append("\n").append(agents.get(name).details());
+        }
+        display.display(sb.toString());
     }
 }
