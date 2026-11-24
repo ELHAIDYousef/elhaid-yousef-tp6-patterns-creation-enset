@@ -31,21 +31,7 @@ import java.time.LocalDate;
 public class Application {
 
     static final String[] ALL = {
-            "T1",
-            "T2",
-            "T3",
-            "T4",
-            "T5",
-            "T6",
-            "T7",
-            "T8",
-            "X1",
-            "X2",
-            "T9",
-            "T10",
-            "T11",
-            "T12",
-    // ALL
+            "T1", "T2", "T3", "T4", "T5", "T6", "T7", "T8", "T9", "T10", "T11", "T12", "X1", "X2"
     };
 
     public static void main(String[] args) {
