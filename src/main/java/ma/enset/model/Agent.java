@@ -1,5 +1,6 @@
 package ma.enset.model;
 
+import ma.enset.annotations.Cachable;
 import ma.enset.annotations.Log;
 import ma.enset.observer.Observer;
 import ma.enset.observer.Subject;
@@ -91,6 +92,7 @@ public class Agent implements Subject, Observer, Cloneable {
 
     // Transaction au plus grand montant
     @Log
+    @Cachable
     public Transaction getMaxTransaction() {
         return transactions.stream()
                 .max(Comparator.comparingDouble(Transaction::getMontant))

@@ -3,6 +3,7 @@ package ma.enset.aspects;
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.annotation.Around;
 import org.aspectj.lang.annotation.Aspect;
+import org.aspectj.lang.annotation.DeclarePrecedence;
 
 import java.util.Locale;
 
@@ -11,6 +12,7 @@ import java.util.Locale;
  * @author Yousef ELHAID
  */
 @Aspect
+@DeclarePrecedence("ma.enset.aspects.LogAspect, ma.enset.aspects.CacheAspect")
 public class LogAspect {
 
     // execution(...) évite l'interception du join point « call » (double advice)

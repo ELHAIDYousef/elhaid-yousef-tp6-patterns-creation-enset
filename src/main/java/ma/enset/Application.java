@@ -41,6 +41,7 @@ public class Application {
             "X1",
             "X2",
             "T9",
+            "T10",
     // ALL
     };
 
@@ -68,6 +69,7 @@ public class Application {
                 case "X1" -> x1();
                 case "X2" -> x2();
                 case "T9" -> t9();
+                case "T10" -> t10();
             // CASES
             default -> System.out.println("Test inconnu : " + nom);
         }
@@ -409,5 +411,29 @@ public class Application {
         } catch (IllegalStateException e) {
             System.out.println("          refus -> " + e.getMessage());
         }
+    }
+
+    static void t10() {
+        System.out.println("=== T10 : @Cachable ===");
+        Agent a = new Agent("A");
+        a.addTransaction(tx("T1", 20, 1500, TransactionType.VENTE));
+        a.addTransaction(tx("T2", 21, 400, TransactionType.ACHAT));
+        a.addTransaction(tx("T3", 22, 7000, TransactionType.VENTE));
+        System.out.println("Attendu : 1er appel calculé -> T3");
+        Transaction m1 = a.getMaxTransaction();
+        System.out.println("Obtenu  : " + m1);
+
+        System.out.println("Attendu : 2e appel trouvé dans le cache -> T3, même objet : true");
+        Transaction m2 = a.getMaxTransaction();
+        System.out.println("Obtenu  : " + m2 + ", même objet : " + (m1 == m2));
+
+        System.out.println("Attendu : cache vidé pour Agent A ; 3e appel calculé -> T4 | 2026-11-23 | VENTE | 9000,00");
+        a.addTransaction(tx("T4", 23, 9000, TransactionType.VENTE));
+        System.out.println("Obtenu  : " + a.getMaxTransaction());
+
+        Agent b = new Agent("B");
+        b.addTransaction(tx("T5", 24, 300, TransactionType.ACHAT));
+        System.out.println("Attendu : le 1er appel de B est calculé (B n'utilise pas le cache de A)");
+        System.out.println("Obtenu  : " + b.getMaxTransaction());
     }
 }
