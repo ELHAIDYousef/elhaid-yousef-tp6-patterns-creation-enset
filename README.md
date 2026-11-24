@@ -1107,20 +1107,20 @@ Les tests sont des **scénarios dans `ma.enset.Application`**, une méthode par 
 
 | Test | Pattern | Scénario | Attendu | Obtenu |
 |---|---|---|---|---|
-| **T1** | Builder | Transaction construite dans deux ordres d'appel ; sans `id` ; montant `-50` | `T1` et `T2` bien affichées ; refus `id obligatoire` ; refus `Montant invalide : -50.0` | **identique** |
-| **T2** | Agent | Agent A avec 3 transactions ; agent Z vide | Affichage de A, max = `T3` (7000,00) ; refus `Aucune transaction pour l'agent Z` | **identique** |
-| **T3** | Observer | B et C abonnés ; désabonnement ; double abonnement ; auto-abonnement | 2, puis 1, puis 1, puis 0 notification ; refus `Un agent ne peut pas s'abonner à lui-même` | **identique** |
-| **T4** | Strategy | Scoring, historique, défaut ; changement à l'exécution ; lambda d'alerte | Score de B = `2700,00` ; historique de C = 3 ; B change de stratégie ; 1 alerte chez D | **identique** |
-| **T5** | Container | Ajout, recherche, suppression, doublon | Taille 3 `[A, B, C]` ; `findAgent` ; taille 2 ; refus `Agent introuvable : X` ; refus doublon | **identique** |
-| **T6** | Singleton | `getInstance()` deux fois ; 10 threads ; 10 × 100 agents | `c1 == c2 : true` ; 1 instance ; taille = **1000** | **identique** |
-| **T7** | Adapter | Sans afficheur ; HDMI ; VGA via adaptateur | Refus `Aucun afficheur branché` ; lignes `[HDMI]` puis `[VGA]` identiques | **identique** |
-| **T8** | Prototype | Clone d'un agent abonné avec stratégie `Scoring` | Copie distincte, 2 transactions, 0 abonné ; A = `1200,00`, A2 = `1000,00` | **identique** |
-| **T9** | @Log | Appels annotés ; exception | Une ligne `[LOG]` par méthode ; `[LOG] ... exception IllegalStateException` | **identique** |
-| **T10** | @Cachable | Appel 1, appel 2, ajout, autre agent | Calculé, puis trouvé dans le cache (même objet), cache vidé, B calculé séparément | **identique** |
-| **T11** | @SecuredBy (accès OK) | `root` puis `user1` | Les appels autorisés passent | **identique** |
-| **T12** | @SecuredBy (refus) | Mauvais mot de passe ; sans login ; `user1` supprime | 3 refus ; `A` toujours présent ; pas de `[LOG]` pour l'appel refusé | **identique** |
-| **X1** | Director | `vente` / `achat` ; montant 0 | Deux transactions correctes ; refus `Montant invalide : 0.0` | **identique** |
-| **X2** | Factory | Création par nom ; nom inconnu | 3 stratégies ; score `1000,00` ; refus `Stratégie inconnue : XYZ` | **identique** |
+| **T1** | Builder | Transaction construite dans deux ordres d'appel ; sans `id` ; montant `-50` | `T1` et `T2` bien affichées ; refus `id obligatoire` ; refus `Montant invalide : -50.0` | ✅ `T1 \| 2026-11-20 \| VENTE \| 1500,00` ; refus : `Montant invalide : -50.0` |
+| **T2** | Agent | Agent A avec 3 transactions ; agent Z vide | Affichage de A, max = `T3` (7000,00) ; refus `Aucune transaction pour l'agent Z` | ✅ max = `T3 \| 2026-11-22 \| VENTE \| 7000,00` ; refus : `Aucune transaction pour l'agent Z` |
+| **T3** | Observer | B et C abonnés ; désabonnement ; double abonnement ; auto-abonnement | 2, puis 1, puis 1, puis 0 notification ; refus `Un agent ne peut pas s'abonner à lui-même` | ✅ 2, 1, 1, 0 notification ; refus : `Un agent ne peut pas s'abonner à lui-même` |
+| **T4** | Strategy | Scoring, historique, défaut ; changement à l'exécution ; lambda d'alerte | Score de B = `2700,00` ; historique de C = 3 ; B change de stratégie ; 1 alerte chez D | ✅ score B = 2700,00 ; historique C = 3 ; historique B = 1 ; `[D][Alerte]` |
+| **T5** | Container | Ajout, recherche, suppression, doublon | Taille 3 `[A, B, C]` ; `findAgent` ; taille 2 ; refus `Agent introuvable : X` ; refus doublon | ✅ taille 3 `[A, B, C]` puis 2 ; refus : `Agent introuvable : X` |
+| **T6** | Singleton | `getInstance()` deux fois ; 10 threads ; 10 × 100 agents | `c1 == c2 : true` ; 1 instance ; taille = **1000** | ✅ `c1 == c2 : true` ; 1 instance ; taille 1000 |
+| **T7** | Adapter | Sans afficheur ; HDMI ; VGA via adaptateur | Refus `Aucun afficheur branché` ; lignes `[HDMI]` puis `[VGA]` identiques | ✅ refus : `Aucun afficheur branché au conteneur` ; `[HDMI]` puis `[VGA]` |
+| **T8** | Prototype | Clone d'un agent abonné avec stratégie `Scoring` | Copie distincte, 2 transactions, 0 abonné ; A = `1200,00`, A2 = `1000,00` | ✅ A = 1200,00 ; A2 = 1000,00 ; `A2 != A : true` ; 0 abonné |
+| **T9** | @Log | Appels annotés ; exception | Une ligne `[LOG]` par méthode ; `[LOG] ... exception IllegalStateException` | ✅ `[LOG] Container.findAgent() exécutée en 0,038 ms` ; `[LOG] ... exception IllegalStateException` |
+| **T10** | @Cachable | Appel 1, appel 2, ajout, autre agent | Calculé, puis trouvé dans le cache (même objet), cache vidé, B calculé séparément | ✅ `calculé puis mis en cache`, `trouvé dans le cache`, même objet : true ; max = T4 (9000,00) |
+| **T11** | @SecuredBy (accès OK) | `root` puis `user1` | Les appels autorisés passent | ✅ trouvé = true ; A a 2 transactions ; `[HDMI] Conteneur d'agents : 1 agent(s)` |
+| **T12** | @SecuredBy (refus) | Mauvais mot de passe ; sans login ; `user1` supprime | 3 refus ; `A` toujours présent ; pas de `[LOG]` pour l'appel refusé | ✅ refus : `Accès refusé (403)` ; `A toujours présent : true` |
+| **X1** | Director | `vente` / `achat` ; montant 0 | Deux transactions correctes ; refus `Montant invalide : 0.0` | ✅ `V1 \| 2026-11-20 \| VENTE \| 1500,00` ; refus : `Montant invalide : 0.0` |
+| **X2** | Factory | Création par nom ; nom inconnu | 3 stratégies ; score `1000,00` ; refus `Stratégie inconnue : XYZ` | ✅ `DefaultStrategy, ScoringStrategy, HistoryStrategy` ; 1000,00 ; refus : `Stratégie inconnue : XYZ` |
 
 Toutes les paires **Attendu / Obtenu** ont été comparées : aucune ne diffère. Les lignes `[LOG]` et `[CACHE]` sont affichées par les aspects ; les durées changent à chaque exécution.
 
