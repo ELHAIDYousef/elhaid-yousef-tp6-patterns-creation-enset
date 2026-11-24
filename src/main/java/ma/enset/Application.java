@@ -40,6 +40,7 @@ public class Application {
             "T8",
             "X1",
             "X2",
+            "T9",
     // ALL
     };
 
@@ -66,6 +67,7 @@ public class Application {
                 case "T8" -> t8();
                 case "X1" -> x1();
                 case "X2" -> x2();
+                case "T9" -> t9();
             // CASES
             default -> System.out.println("Test inconnu : " + nom);
         }
@@ -383,6 +385,29 @@ public class Application {
             System.out.println("Obtenu  : accepté (anormal)");
         } catch (IllegalArgumentException e) {
             System.out.println("Obtenu  : refus -> " + e.getMessage());
+        }
+    }
+
+    static void t9() {
+        System.out.println("=== T9 : @Log ===");
+        Container container = Container.getInstance();
+        container.clear();
+        Agent a = new Agent("A");
+        container.addAgent(a);
+        System.out.println("Attendu : une ligne [LOG] ... exécutée en x,xxx ms par méthode annotée (findAgent, 3 x addTransaction, getMaxTransaction)");
+        System.out.println("Obtenu  :");
+        container.findAgent("A");
+        a.addTransaction(tx("T1", 20, 1500, TransactionType.VENTE));
+        a.addTransaction(tx("T2", 21, 400, TransactionType.ACHAT));
+        a.addTransaction(tx("T3", 22, 7000, TransactionType.VENTE));
+        System.out.println("          max = " + a.getMaxTransaction());
+
+        System.out.println("Attendu : [LOG] Agent.getMaxTransaction() : exception IllegalStateException après x,xxx ms, puis le refus");
+        System.out.println("Obtenu  :");
+        try {
+            new Agent("Z").getMaxTransaction();
+        } catch (IllegalStateException e) {
+            System.out.println("          refus -> " + e.getMessage());
         }
     }
 }

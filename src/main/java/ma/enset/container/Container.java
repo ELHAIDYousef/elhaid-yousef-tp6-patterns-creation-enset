@@ -1,5 +1,6 @@
 package ma.enset.container;
 
+import ma.enset.annotations.Log;
 import ma.enset.display.HDMI;
 import ma.enset.model.Agent;
 
@@ -43,6 +44,7 @@ public class Container {
         agents.put(a.getName(), a);
     }
 
+    @Log
     public synchronized Agent removeAgent(String name) {
         Agent removed = agents.remove(name);
         if (removed == null) {
@@ -51,6 +53,7 @@ public class Container {
         return removed;
     }
 
+    @Log
     public synchronized Optional<Agent> findAgent(String name) {
         return Optional.ofNullable(agents.get(name));
     }
@@ -74,6 +77,7 @@ public class Container {
         this.display = display;
     }
 
+    @Log
     public synchronized void showState() {
         if (display == null) {
             throw new IllegalStateException("Aucun afficheur branché au conteneur");
