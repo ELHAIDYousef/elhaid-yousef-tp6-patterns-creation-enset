@@ -1,5 +1,6 @@
 package ma.enset.container;
 
+import ma.enset.annotations.SecuredBy;
 import ma.enset.annotations.Log;
 import ma.enset.display.HDMI;
 import ma.enset.model.Agent;
@@ -37,6 +38,7 @@ public class Container {
         return INSTANCE;
     }
 
+    @SecuredBy(roles = {"ADMIN"})
     public synchronized void addAgent(Agent a) {
         if (agents.containsKey(a.getName())) {
             throw new IllegalArgumentException("Un agent nommé " + a.getName() + " existe déjà");
@@ -44,6 +46,7 @@ public class Container {
         agents.put(a.getName(), a);
     }
 
+    @SecuredBy(roles = {"ADMIN"})
     @Log
     public synchronized Agent removeAgent(String name) {
         Agent removed = agents.remove(name);
@@ -53,6 +56,7 @@ public class Container {
         return removed;
     }
 
+    @SecuredBy(roles = {"USER", "ADMIN"})
     @Log
     public synchronized Optional<Agent> findAgent(String name) {
         return Optional.ofNullable(agents.get(name));
@@ -68,6 +72,7 @@ public class Container {
         return agents.size();
     }
 
+    @SecuredBy(roles = {"ADMIN"})
     public synchronized void clear() {
         agents.clear();
     }
@@ -77,6 +82,7 @@ public class Container {
         this.display = display;
     }
 
+    @SecuredBy(roles = {"USER", "ADMIN"})
     @Log
     public synchronized void showState() {
         if (display == null) {

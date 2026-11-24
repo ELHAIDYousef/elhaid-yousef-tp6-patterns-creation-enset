@@ -12,7 +12,7 @@ import java.util.Locale;
  * @author Yousef ELHAID
  */
 @Aspect
-@DeclarePrecedence("ma.enset.aspects.LogAspect, ma.enset.aspects.CacheAspect")
+@DeclarePrecedence("ma.enset.aspects.SecurityAspect, ma.enset.aspects.LogAspect, ma.enset.aspects.CacheAspect")
 public class LogAspect {
 
     // execution(...) évite l'interception du join point « call » (double advice)

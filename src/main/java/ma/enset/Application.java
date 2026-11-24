@@ -18,6 +18,7 @@ import java.util.Locale;
 import ma.enset.strategy.HistoryStrategy;
 import ma.enset.strategy.ScoringStrategy;
 import ma.enset.model.Agent;
+import ma.enset.security.SecurityContext;
 import ma.enset.model.Transaction;
 import ma.enset.model.TransactionType;
 
@@ -42,6 +43,8 @@ public class Application {
             "X2",
             "T9",
             "T10",
+            "T11",
+            "T12",
     // ALL
     };
 
@@ -70,6 +73,8 @@ public class Application {
                 case "X2" -> x2();
                 case "T9" -> t9();
                 case "T10" -> t10();
+                case "T11" -> t11();
+                case "T12" -> t12();
             // CASES
             default -> System.out.println("Test inconnu : " + nom);
         }
@@ -115,6 +120,7 @@ public class Application {
 
     static void t2() {
         System.out.println("=== T2 : Agent ===");
+        SecurityContext.authenticate("root", "1234");
         Agent a = new Agent("A");
         a.addTransaction(tx("T1", 20, 1500, TransactionType.VENTE));
         a.addTransaction(tx("T2", 21, 400, TransactionType.ACHAT));
@@ -136,6 +142,7 @@ public class Application {
 
     static void t3() {
         System.out.println("=== T3 : Observer ===");
+        SecurityContext.authenticate("root", "1234");
         Agent a = new Agent("A"), b = new Agent("B"), c = new Agent("C");
         b.subscribeTo(a);
         c.subscribeTo(a);
@@ -169,6 +176,7 @@ public class Application {
 
     static void t4() {
         System.out.println("=== T4 : Strategy — changement à l'exécution ===");
+        SecurityContext.authenticate("root", "1234");
         Agent a = new Agent("A"), b = new Agent("B"), c = new Agent("C"), d = new Agent("D");
         ScoringStrategy scoring = new ScoringStrategy();
         HistoryStrategy history = new HistoryStrategy();
@@ -203,6 +211,7 @@ public class Application {
 
     static void t5() {
         System.out.println("=== T5 : Container ===");
+        SecurityContext.authenticate("root", "1234");
         Container container = Container.getInstance();
         container.clear();
         container.addAgent(new Agent("A"));
@@ -238,6 +247,7 @@ public class Application {
 
     static void t6() {
         System.out.println("=== T6 : Singleton ===");
+        SecurityContext.authenticate("root", "1234");
         Container c1 = Container.getInstance();
         Container c2 = Container.getInstance();
         System.out.println("Attendu : c1 == c2 : true ; message d'instanciation affiché une seule fois");
@@ -293,6 +303,7 @@ public class Application {
 
     static void t7() {
         System.out.println("=== T7 : Adapter ===");
+        SecurityContext.authenticate("root", "1234");
         Container container = Container.getInstance();
         container.clear();
         container.setDisplay(null);
@@ -325,6 +336,7 @@ public class Application {
 
     static void t8() {
         System.out.println("=== T8 : Prototype ===");
+        SecurityContext.authenticate("root", "1234");
         Agent a = new Agent("A"), b = new Agent("B"), c = new Agent("C");
         a.addTransaction(tx("T1", 20, 1500, TransactionType.VENTE));
         a.addTransaction(tx("T2", 21, 400, TransactionType.ACHAT));
@@ -354,6 +366,7 @@ public class Application {
 
     static void x1() {
         System.out.println("=== X1 : Director ===");
+        SecurityContext.authenticate("root", "1234");
         Transaction v = TransactionDirector.vente("V1", LocalDate.of(2026, 11, 20), 1500);
         Transaction a = TransactionDirector.achat("A1", LocalDate.of(2026, 11, 21), 400);
         System.out.println("Attendu : V1 | 2026-11-20 | VENTE | 1500,00 ; A1 | 2026-11-21 | ACHAT | 400,00");
@@ -369,6 +382,7 @@ public class Application {
 
     static void x2() {
         System.out.println("=== X2 : Factory ===");
+        SecurityContext.authenticate("root", "1234");
         System.out.println("Attendu : DefaultStrategy, ScoringStrategy, HistoryStrategy");
         System.out.println("Obtenu  : " + StrategyFactory.create("default").getClass().getSimpleName() + ", "
                 + StrategyFactory.create("SCORING").getClass().getSimpleName() + ", "
@@ -392,6 +406,7 @@ public class Application {
 
     static void t9() {
         System.out.println("=== T9 : @Log ===");
+        SecurityContext.authenticate("root", "1234");
         Container container = Container.getInstance();
         container.clear();
         Agent a = new Agent("A");
@@ -415,6 +430,7 @@ public class Application {
 
     static void t10() {
         System.out.println("=== T10 : @Cachable ===");
+        SecurityContext.authenticate("root", "1234");
         Agent a = new Agent("A");
         a.addTransaction(tx("T1", 20, 1500, TransactionType.VENTE));
         a.addTransaction(tx("T2", 21, 400, TransactionType.ACHAT));
@@ -435,5 +451,63 @@ public class Application {
         b.addTransaction(tx("T5", 24, 300, TransactionType.ACHAT));
         System.out.println("Attendu : le 1er appel de B est calculé (B n'utilise pas le cache de A)");
         System.out.println("Obtenu  : " + b.getMaxTransaction());
+    }
+
+    static void t11() {
+        System.out.println("=== T11 : Sécurité — accès autorisés ===");
+        Container container = Container.getInstance();
+        SecurityContext.authenticate("root", "1234");
+        container.clear();
+        System.out.println("Attendu : root (ADMIN, USER) : addAgent, addTransaction, findAgent, removeAgent passent");
+        Agent a = new Agent("A");
+        container.addAgent(a);
+        a.addTransaction(tx("T1", 20, 1500, TransactionType.VENTE));
+        boolean trouve = container.findAgent("A").isPresent();
+        container.addAgent(new Agent("B"));
+        container.removeAgent("B");
+        System.out.println("Obtenu  : agent A ajouté, 1 transaction, trouvé = " + trouve + ", B ajouté puis supprimé, taille = " + container.size());
+
+        SecurityContext.authenticate("user1", "1234");
+        container.setDisplay(new HdmiScreen());
+        System.out.println("Attendu : user1 (USER) : findAgent, addTransaction, showState passent");
+        boolean trouve2 = container.findAgent("A").isPresent();
+        a.addTransaction(tx("T2", 21, 400, TransactionType.ACHAT));
+        System.out.println("Obtenu  : trouvé = " + trouve2 + ", A a " + a.getTransactions().size() + " transactions ; état :");
+        container.showState();
+    }
+
+    static void t12() {
+        System.out.println("=== T12 : Sécurité — accès refusés, état inchangé ===");
+        Container container = Container.getInstance();
+        SecurityContext.authenticate("root", "1234");
+        container.clear();
+        container.addAgent(new Agent("A"));
+
+        System.out.println("Attendu : refus -> Authentification refusée : identifiants incorrects");
+        try {
+            SecurityContext.authenticate("root", "0000");
+            System.out.println("Obtenu  : accepté (anormal)");
+        } catch (SecurityException e) {
+            System.out.println("Obtenu  : refus -> " + e.getMessage());
+        }
+
+        SecurityContext.logout();
+        System.out.println("Attendu : refus -> Non authentifié : Container.addAgent() exige l'un des rôles [ADMIN] ; taille 1");
+        try {
+            container.addAgent(new Agent("B"));
+            System.out.println("Obtenu  : accepté (anormal)");
+        } catch (SecurityException e) {
+            System.out.println("Obtenu  : refus -> " + e.getMessage() + " ; taille " + container.size());
+        }
+
+        SecurityContext.authenticate("user1", "1234");
+        System.out.println("Attendu : refus 403 pour user1 sur removeAgent ; A toujours présent ; aucune ligne [LOG] pour cet appel");
+        try {
+            container.removeAgent("A");
+            System.out.println("Obtenu  : accepté (anormal)");
+        } catch (SecurityException e) {
+            System.out.println("Obtenu  : refus -> " + e.getMessage());
+        }
+        System.out.println("          A toujours présent : " + container.findAgent("A").isPresent());
     }
 }

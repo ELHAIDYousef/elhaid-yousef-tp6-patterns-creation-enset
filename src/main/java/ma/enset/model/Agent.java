@@ -1,5 +1,6 @@
 package ma.enset.model;
 
+import ma.enset.annotations.SecuredBy;
 import ma.enset.annotations.Cachable;
 import ma.enset.annotations.Log;
 import ma.enset.observer.Observer;
@@ -31,6 +32,7 @@ public class Agent implements Subject, Observer, Cloneable {
         this.name = name;
     }
 
+    @SecuredBy(roles = {"USER", "ADMIN"})
     @Log
     public void addTransaction(Transaction t) {
         transactions.add(t);
